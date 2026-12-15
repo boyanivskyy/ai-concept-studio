@@ -18,6 +18,17 @@ export function AgentMemoryVisual() {
     <InteractiveFrame
       title="Lab 04 · Agent Context Window & Auto-Compaction"
       hint="Advance turns to see tool logs fill the window, then toggle Auto-Compaction ON"
+      mission={{
+        conceptId: 'agents',
+        id: 'agents-memory',
+        goal: 'Advance to the final turn with Auto-Compaction ON so the agent stays under the 16,000-token budget instead of overflowing.',
+        completed:
+          turn === AGENT_MEMORY_TURNS.length &&
+          compaction &&
+          snap.status !== 'overflow',
+        successNote:
+          'Overflow prevented! Summarizing older tool logs reclaims context budget while keeping the system prompt and recent observations intact.',
+      }}
     >
       <div className="control-row" style={{ gap: '1.25rem' }}>
         <div style={{ display: 'flex', gap: '0.4rem' }}>

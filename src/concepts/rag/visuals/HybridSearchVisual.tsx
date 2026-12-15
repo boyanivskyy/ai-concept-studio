@@ -29,6 +29,17 @@ export function HybridSearchVisual() {
     <InteractiveFrame
       title="Lab 05 · Hybrid Search (BM25 + Vector) & RRF Fusion"
       hint="Switch query types and slide α from Pure Keyword (0.0) to Pure Vector (1.0)"
+      mission={{
+        conceptId: 'rag',
+        id: 'rag-hybrid',
+        goal: 'Test an exact-code query and set Fusion Balance α between 0.35 and 0.65 so RRF blends both BM25 and Vector rankings.',
+        completed:
+          preset.id !== HYBRID_QUERY_PRESETS[0].id &&
+          alpha >= 0.35 &&
+          alpha <= 0.65,
+        successNote:
+          'Balanced Hybrid RRF combines exact keyword precision (BM25) with semantic recall (Vectors) without fragile score calibration.',
+      }}
     >
       <div className="control-row" style={{ gap: '0.75rem' }}>
         {HYBRID_QUERY_PRESETS.map((item) => (

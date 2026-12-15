@@ -1,5 +1,6 @@
 import { SectionBlock } from '../../components/ui/SectionBlock';
 import { Callout } from '../../components/ui/Callout';
+import { QuickCheck } from '../../components/ui/QuickCheck';
 import { OpenBookCompareVisual } from './visuals/OpenBookCompareVisual';
 import { PipelineStepperVisual } from './visuals/PipelineStepperVisual';
 import { ChunkingLabVisual } from './visuals/ChunkingLabVisual';
@@ -167,6 +168,20 @@ export function RagConcept() {
         </div>
 
         <ChunkingLabVisual />
+
+        <QuickCheck
+          conceptId="rag"
+          id="rag-check-chunking"
+          question="Why do production RAG pipelines include 10–20% overlap between adjacent chunks?"
+          options={[
+            'To make the vector database larger so HNSW graphs have more nodes.',
+            'So a key fact sitting right on a chunk boundary remains intact in at least one chunk.',
+            'Because embedding models reject inputs that do not repeat the previous sentence.',
+            'To double the LLM context window automatically.',
+          ]}
+          correctIndex={1}
+          explanation="Overlap acts as a boundary safety net. Without it, a hard cut can split a subject from its number or condition (e.g., splitting 'Refunds expire after' from '30 days'), causing retrieval to miss the complete fact."
+        />
       </SectionBlock>
 
       {/* SECTION 04 */}
@@ -249,6 +264,20 @@ export function RagConcept() {
         </Callout>
 
         <HybridSearchVisual />
+
+        <QuickCheck
+          conceptId="rag"
+          id="rag-check-rrf"
+          question="Why does Reciprocal Rank Fusion (RRF) combine rank positions instead of adding raw BM25 and Cosine Similarity scores directly?"
+          options={[
+            'BM25 scores are unbounded (e.g. 0..18+) while Cosine Similarity is bounded (-1..1), so raw addition would let BM25 dominate.',
+            'Cosine Similarity cannot be computed on GPUs.',
+            'RRF deletes all BM25 matches whenever a vector match exists.',
+            'Ranks use less disk space in the offline index.',
+          ]}
+          correctIndex={0}
+          explanation="BM25 and Cosine live on completely incompatible numeric scales. Fusing ranks via 1 / (k + rank) normalizes both lists without brittle score-calibration hacks."
+        />
       </SectionBlock>
 
       {/* SECTION 06 */}
@@ -286,6 +315,20 @@ export function RagConcept() {
         </div>
 
         <RerankerVisual />
+
+        <QuickCheck
+          conceptId="rag"
+          id="rag-check-rerank"
+          question="If Cross-Encoder Rerankers are more accurate than Bi-Encoder embeddings, why don't we run a Cross-Encoder directly over all 10 million documents?"
+          options={[
+            'Cross-Encoders can only read 10 words at a time.',
+            'Cross-Encoders must jointly encode every [query, doc] pair at query time — precomputed document vectors are impossible, making 10M pairs far too slow.',
+            'Bi-Encoders are always more accurate on short queries.',
+            'Cross-Encoders do not work with Hybrid Search.',
+          ]}
+          correctIndex={1}
+          explanation="That's why production uses Two-Stage Retrieval: fast Bi-Encoder + BM25 grabs the Top-50 in ~15ms, and the slower Cross-Encoder reranks only those 50 pairs to pick the sharpest Top-5."
+        />
       </SectionBlock>
 
       {/* SECTION 07 */}

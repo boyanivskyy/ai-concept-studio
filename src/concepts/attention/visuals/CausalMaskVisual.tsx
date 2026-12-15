@@ -19,6 +19,14 @@ export function CausalMaskVisual() {
     <InteractiveFrame
       title="Lab 05 · Causal Masking (Decoder LLMs vs. Bidirectional Encoders)"
       hint="Toggle Causal Masking to see how GPT/Gemini/Claude hide future tokens with -∞"
+      mission={{
+        conceptId: 'attention',
+        id: 'attn-causal',
+        goal: 'Switch to Bidirectional Encoder mode to see how embedding models unlock the upper-right triangle of future tokens.',
+        completed: !causal,
+        successNote:
+          'Unlocked! Encoders (BERT / embedding models) read full sentences bidirectionally, while decoder LLMs mask the upper triangle with -∞.',
+      }}
     >
       <div className="control-row">
         <button

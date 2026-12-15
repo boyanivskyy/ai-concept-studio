@@ -19,6 +19,14 @@ export function RagTriadVisual() {
     <InteractiveFrame
       title="Lab 07 · The RAG Evaluation Triad & Failure Diagnostics"
       hint="Inspect how each production failure breaks a different edge of the triad"
+      mission={{
+        conceptId: 'rag',
+        id: 'rag-triad',
+        goal: 'Inspect a failure scenario where Context Relevance is high (>= 0.80) but Faithfulness breaks (< 0.55) — classic LLM hallucination.',
+        completed: contextRelevance >= 0.8 && faithfulness < 0.55,
+        successNote:
+          'Diagnosed! When retrieval succeeds (high Context Relevance) but Faithfulness drops, the bug is in generation/prompting, not your vector DB.',
+      }}
     >
       <div className="control-row">
         {TRIAD_SCENARIOS.map((item) => (

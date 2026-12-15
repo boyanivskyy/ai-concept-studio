@@ -73,6 +73,17 @@ export function ChunkingLabVisual() {
     <InteractiveFrame
       title="Lab 03 · Live Chunking & Overlap Lab"
       hint="Adjust chunk size, overlap, and strategy — watch boundary splits & overlap stripes"
+      mission={{
+        conceptId: 'rag',
+        id: 'rag-chunking',
+        goal: 'Switch to Sentence-Aware chunking with zero mid-sentence cuts while keeping Total Chunks at 6 or fewer.',
+        completed:
+          strategy === 'sentence' &&
+          stats.brokenSentences === 0 &&
+          stats.chunks.length <= 6,
+        successNote:
+          'Zero broken sentences and compact chunk count — your retriever now indexes complete thoughts instead of severed clauses.',
+      }}
     >
       <div className="control-row" style={{ gap: '1.25rem' }}>
         <div style={{ display: 'flex', gap: '0.4rem' }}>

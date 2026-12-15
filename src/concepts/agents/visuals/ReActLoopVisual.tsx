@@ -25,6 +25,14 @@ export function ReActLoopVisual() {
     <InteractiveFrame
       title="Lab 02 · Live ReAct Loop (Thought -> Action -> Observation)"
       hint="Step through the while(!done) loop and watch the agent gather evidence"
+      mission={{
+        conceptId: 'agents',
+        id: 'agents-react',
+        goal: 'Step all the way to the final turn (Turn 4) to watch the agent finish the loop and emit its grounded final answer.',
+        completed: stepIdx === REACT_TRACE.length - 1,
+        successNote:
+          'Loop terminated! The host runtime only exited when the LLM stopped emitting tool_calls and returned a plain text answer.',
+      }}
     >
       <div className="control-row">
         <button

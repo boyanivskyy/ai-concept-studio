@@ -1,5 +1,6 @@
 import { SectionBlock } from '../../components/ui/SectionBlock';
 import { Callout } from '../../components/ui/Callout';
+import { QuickCheck } from '../../components/ui/QuickCheck';
 import { WorkflowVsAgentVisual } from './visuals/WorkflowVsAgentVisual';
 import { ReActLoopVisual } from './visuals/ReActLoopVisual';
 import { ToolCallingVisual } from './visuals/ToolCallingVisual';
@@ -246,6 +247,20 @@ for (let step = 0; step < MAX_STEPS; step++) {
         </Callout>
 
         <ToolCallingVisual />
+
+        <QuickCheck
+          conceptId="agents"
+          id="agents-check-tool"
+          question="When an AI Agent 'calls a tool' like query_database(sql), what actually executes the database query?"
+          options={[
+            'The LLM weights open a TCP socket directly to Postgres.',
+            'The LLM only emits a structured JSON tool_call; your host runtime validates, authorizes, executes the function, and sends the result back.',
+            'The vector database runs the SQL inside the embedding model.',
+            'The user has to copy-paste the JSON into a terminal every time.',
+          ]}
+          correctIndex={1}
+          explanation="LLMs are pure text/JSON token generators — they never touch the real world directly. Your host runtime is the security and execution boundary."
+        />
       </SectionBlock>
 
       {/* SECTION 04 */}
@@ -315,6 +330,20 @@ for (let step = 0; step < MAX_STEPS; step++) {
         </div>
 
         <AgentMemoryVisual />
+
+        <QuickCheck
+          conceptId="agents"
+          id="agents-check-cache"
+          question="Which change to an agent's prompt will silently BREAK Prompt Caching and increase token costs on every turn?"
+          options={[
+            'Appending new tool observations at the end of messages[].',
+            'Injecting a changing current-second timestamp at line 1 of the system prompt.',
+            'Keeping tool JSON schemas in a fixed alphabetical order.',
+            'Summarizing older turns only when context approaches the window limit.',
+          ]}
+          correctIndex={1}
+          explanation="Prompt Caching reuses the precomputed KV Cache of the identical leading prefix. Mutating line 1 (like a live timestamp) invalidates the entire prefix cache on every single turn."
+        />
       </SectionBlock>
 
       {/* SECTION 05 */}
@@ -424,6 +453,20 @@ for (let step = 0; step < MAX_STEPS; step++) {
         </div>
 
         <AgentGuardrailsVisual />
+
+        <QuickCheck
+          conceptId="agents"
+          id="agents-check-trifecta"
+          question="Which combination creates the 'Lethal Trifecta' of Indirect Prompt Injection in an AI Agent?"
+          options={[
+            'Fast GPU + Large Context Window + Dark Mode.',
+            'Access to private data + exposure to untrusted external content + external write/communication tools without deterministic gates.',
+            'Using ReAct + Chain-of-Thought + JSON output.',
+            'Running more than 3 subagents in parallel.',
+          ]}
+          correctIndex={1}
+          explanation="When an agent reads untrusted input (a webpage or email) while holding both private data access and an unguarded external write tool (send email / HTTP POST), hidden instructions in the untrusted text can exfiltrate data."
+        />
 
         <Callout variant="takeaway" label="AI Agents — 5 Production Rules to Remember">
           1. <strong>Start with a single ReAct loop + 3–10 sharp tools</strong>{' '}

@@ -29,6 +29,14 @@ export function KvCacheCostVisual() {
     <InteractiveFrame
       title="Lab 06 · Quadratic O(N²) Cost & KV Cache Memory Calculator"
       hint="Scale context length and switch MHA -> GQA -> MQA (70B-class model, 80 layers, FP16)"
+      mission={{
+        conceptId: 'attention',
+        id: 'attn-kvcache',
+        goal: 'Push Context Length to 128k tokens on MHA to observe VRAM explosion, then compare with GQA/MQA.',
+        completed: contextK >= 128 && arch.id === 'mha',
+        successNote:
+          'At 128k tokens on classic MHA, a single user needs ~40 GB just for KV Cache! That is why modern LLMs switched to GQA (8× smaller).',
+      }}
     >
       <div className="control-row" style={{ gap: '0.75rem' }}>
         {KV_ARCHS.map((item) => (

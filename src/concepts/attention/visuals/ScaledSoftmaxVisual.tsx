@@ -21,6 +21,14 @@ export function ScaledSoftmaxVisual() {
     <InteractiveFrame
       title="Lab 03 · Why We Divide by √d_k Before Softmax"
       hint="Turn scaling OFF and drag head dimension d_k up to 512 to watch Softmax saturate"
+      mission={{
+        conceptId: 'attention',
+        id: 'attn-softmax',
+        goal: 'Turn scaling OFF and increase d_k until Softmax saturates (Peak Attention > 92% with vanishing gradients).',
+        completed: !applyScaling && isCollapsed,
+        successNote:
+          'You triggered Softmax saturation! Without dividing by √d_k, dot-product variance grows linearly with d_k and kills training gradients.',
+      }}
     >
       <div className="control-row" style={{ gap: '1.25rem' }}>
         <div style={{ display: 'flex', gap: '0.4rem' }}>

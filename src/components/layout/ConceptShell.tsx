@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { RotateCcw, Check, X } from 'lucide-react';
+import { BookOpen, Check, RotateCcw, Sparkles, X } from 'lucide-react';
 import type { ConceptDefinition } from '../../concepts/types';
 import {
   clearConceptProgress,
   getConceptProgress,
   saveConceptProgress,
 } from '../../utils/readingProgress';
+import {
+  clearConceptMastery,
+  getConceptMastery,
+  getSolvedCheckCount,
+  MASTERY_EVENT,
+  type ConceptMastery,
+} from '../../utils/masteryProgress';
+import { CheatSheetDrawer } from '../ui/CheatSheetDrawer';
 
 interface ConceptShellProps {
   concept: ConceptDefinition;
@@ -24,6 +32,18 @@ export function ConceptShell({ concept, children }: ConceptShellProps) {
     return initialSection ? [initialSection] : [];
   });
   const [resumedLabel, setResumedLabel] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState<boolean>(false);
+  const [mastery, setMastery] = useState<ConceptMastery>(() =>
+    getConceptMastery(concept.id)
+  );
+
+  // Sync live mastery state when any lab mission or quick check updates
+  useEffect(() => {
+    const sync = () => setMastery(getConceptMastery(concept.id));
+    sync();
+    window.addEventListener(MASTERY_EVENT, sync);
+    return () => window.removeEventListener(MASTERY_EVENT, sync);
+  }, [concept.id]);
 
   const activeSectionRef = useRef(activeSection);
   activeSectionRef.current = activeSection;
@@ -154,10 +174,26 @@ export function ConceptShell({ concept, children }: ConceptShellProps) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function handleResetMastery() {
+    clearConceptMastery(concept.id);
+    setMastery({ completedMissions: [], checks: {} });
+  }
+
   const totalSections = concept.sections.length;
   const completedCount = visitedSections.length;
   const progressPct =
     totalSections > 0 ? Math.round((completedCount / totalSections) * 100) : 0;
+
+  const totalMissions = concept.totalMissions ?? 0;
+  const solvedMissions = mastery.completedMissions.length;
+  const totalChecks = concept.totalChecks ?? 0;
+  const solvedChecks = getSolvedCheckCount(mastery);
+  const totalMasteryItems = totalMissions + totalChecks;
+  const solvedMasteryItems = solvedMissions + solvedChecks;
+  const masteryPct =
+    totalMasteryItems > 0
+      ? Math.min(100, Math.round((solvedMasteryItems / totalMasteryItems) * 100))
+      : 0;
 
   return (
     <div className="concept-shell">
@@ -169,7 +205,7 @@ export function ConceptShell({ concept, children }: ConceptShellProps) {
           {totalSections > 0 && (
             <div className="rail-progress">
               <div className="rail-progress__meta mono">
-                <span>Progress saved</span>
+                <span>Reading</span>
                 <span>
                   {completedCount}/{totalSections}
                 </span>
@@ -181,6 +217,43 @@ export function ConceptShell({ concept, children }: ConceptShellProps) {
                 />
               </div>
             </div>
+          )}
+
+          {totalMasteryItems > 0 && (
+            <div className="rail-progress rail-progress--mastery">
+              <div className="rail-progress__meta mono">
+                <span>Mastery</span>
+                <span>
+                  {solvedMasteryItems}/{totalMasteryItems}
+                </span>
+              </div>
+              <div className="rail-progress__track" aria-hidden="true">
+                <div
+                  className="rail-progress__fill rail-progress__fill--green"
+                  style={{ width: `${masteryPct}%` }}
+                />
+              </div>
+              <div className="rail-mastery-sub mono">
+                <span>
+                  Labs {solvedMissions}/{totalMissions}
+                </span>
+                <span>·</span>
+                <span>
+                  Checks {solvedChecks}/{totalChecks}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {concept.cheatSheet && (
+            <button
+              type="button"
+              className="btn rail-sheet-btn"
+              onClick={() => setSheetOpen(true)}
+            >
+              <BookOpen size={13} aria-hidden="true" />
+              <span>1-Page Cheat Sheet</span>
+            </button>
           )}
         </div>
 
@@ -220,21 +293,48 @@ export function ConceptShell({ concept, children }: ConceptShellProps) {
         </nav>
 
         <div className="concept-rail__legend">
-          <button
-            type="button"
-            className="btn rail-reset-btn"
-            onClick={handleResetProgress}
-          >
-            <RotateCcw size={12} /> Start from top
-          </button>
+          <div className="rail-actions">
+            <button
+              type="button"
+              className="btn rail-reset-btn"
+              onClick={handleResetProgress}
+            >
+              <RotateCcw size={12} /> Start from top
+            </button>
+            {solvedMasteryItems > 0 && (
+              <button
+                type="button"
+                className="btn rail-reset-btn"
+                onClick={handleResetMastery}
+              >
+                <Sparkles size={12} /> Reset mastery
+              </button>
+            )}
+          </div>
           <div style={{ marginTop: '0.65rem' }}>
-            Position auto-saves locally so you can close and pick up right where
-            you left off.
+            Reading position &amp; mastery auto-save locally.
           </div>
         </div>
       </aside>
 
       <main className="concept-main">
+        {concept.cheatSheet && (
+          <div className="mobile-sheet-bar">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setSheetOpen(true)}
+            >
+              <BookOpen size={13} aria-hidden="true" />
+              <span>1-Page Cheat Sheet</span>
+            </button>
+            {totalMasteryItems > 0 && (
+              <span className="mono mobile-sheet-bar__stat">
+                Mastery {solvedMasteryItems}/{totalMasteryItems}
+              </span>
+            )}
+          </div>
+        )}
         {resumedLabel && (
           <div className="resume-toast" role="status" aria-live="polite">
             <span className="resume-toast__dot" aria-hidden="true" />
@@ -258,6 +358,12 @@ export function ConceptShell({ concept, children }: ConceptShellProps) {
         )}
         {children}
       </main>
+
+      <CheatSheetDrawer
+        concept={concept}
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+      />
     </div>
   );
 }

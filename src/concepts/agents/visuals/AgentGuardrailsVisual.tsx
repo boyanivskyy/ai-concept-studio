@@ -35,6 +35,14 @@ export function AgentGuardrailsVisual() {
     <InteractiveFrame
       title="Lab 06 · Production Guardrails & Human-in-the-Loop (HITL) Simulator"
       hint="Toggle safety guardrails OFF/ON and test how the runtime handles risky agent actions"
+      mission={{
+        conceptId: 'agents',
+        id: 'agents-guardrails',
+        goal: 'Turn off a guardrail on a risky scenario to trigger a simulated production INCIDENT and see what breaks without deterministic gates.',
+        completed: verdict.outcome === 'incident',
+        successNote:
+          'You saw why prompt instructions alone are not security: without deterministic runtime gates (HITL, budgets, injection filters), one bad tool call causes an incident.',
+      }}
     >
       <div className="control-row">
         {GUARDRAIL_SCENARIOS.map((item) => (

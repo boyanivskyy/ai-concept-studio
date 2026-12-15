@@ -1,5 +1,6 @@
 import { SectionBlock } from '../../components/ui/SectionBlock';
 import { Callout } from '../../components/ui/Callout';
+import { QuickCheck } from '../../components/ui/QuickCheck';
 import { PronounAttentionVisual } from './visuals/PronounAttentionVisual';
 import { QkvMatchVisual } from './visuals/QkvMatchVisual';
 import { ScaledSoftmaxVisual } from './visuals/ScaledSoftmaxVisual';
@@ -278,6 +279,20 @@ v_j = x_j · W_V   // What token j contributes when attended to`}</div>
         </div>
 
         <ScaledSoftmaxVisual />
+
+        <QuickCheck
+          conceptId="attention"
+          id="attn-check-scale"
+          question="What breaks during training if you omit dividing by √d_k before Softmax when d_k is large (e.g. 128 or 512)?"
+          options={[
+            'The attention matrix becomes rectangular instead of square.',
+            'Dot-product variance grows with d_k, pushing Softmax into near one-hot saturation where gradients vanish.',
+            'Tokens can no longer attend to themselves.',
+            'The KV Cache doubles in size.',
+          ]}
+          correctIndex={1}
+          explanation="Summing d_k independent products scales variance by d_k. Huge raw logits make exp(x) explode for the largest entry, collapsing Softmax to [0.999, 0.001, ...] where derivatives are nearly zero."
+        />
       </SectionBlock>
 
       {/* SECTION 04 */}
@@ -392,6 +407,20 @@ x = x + FeedForwardMLP(RMSNorm(x))       // 2. THINK & recall facts PER token`}<
         </div>
 
         <CausalMaskVisual />
+
+        <QuickCheck
+          conceptId="attention"
+          id="attn-check-causal"
+          question="Why do decoder LLMs (GPT, Gemini, Claude) apply a -∞ upper-triangular mask before Softmax during training?"
+          options={[
+            'To make the matrix smaller so it fits in CPU cache.',
+            'To prevent each token position from peeking at future tokens while still training all N positions in parallel.',
+            'Because negative infinity turns Softmax into ReLU.',
+            'To remove positional information from RoPE.',
+          ]}
+          correctIndex={1}
+          explanation="Setting upper-triangle logits to -∞ forces exp(-∞) = 0, guaranteeing token t can only attend to tokens 1..t. That lets GPUs compute next-token loss for every position in one parallel pass without cheating."
+        />
       </SectionBlock>
 
       {/* SECTION 06 */}
@@ -453,6 +482,20 @@ x = x + FeedForwardMLP(RMSNorm(x))       // 2. THINK & recall facts PER token`}<
         </div>
 
         <KvCacheCostVisual />
+
+        <QuickCheck
+          conceptId="attention"
+          id="attn-check-gqa"
+          question="Why did modern 70B+ LLMs (Llama 3, Gemini, Qwen) switch from classic Multi-Head Attention (MHA) to Grouped-Query Attention (GQA)?"
+          options={[
+            'GQA eliminates the need for a Feed-Forward MLP layer.',
+            'Sharing 1 Key/Value head across 4–8 Query heads shrinks KV Cache GPU memory by 4–8× with nearly identical accuracy.',
+            'GQA removes causal masking during decode.',
+            'GQA makes Prefill O(1) regardless of prompt length.',
+          ]}
+          correctIndex={1}
+          explanation="At long contexts (32k–128k) and high concurrency, KV Cache VRAM is the primary serving bottleneck. GQA cuts KV heads by 4–8× so you can fit far more concurrent users and longer contexts on the same GPU."
+        />
 
         <Callout variant="takeaway" label="Attention Summary — 5 Things to Remember">
           1. <strong>Attention routes context directly</strong> between any two
