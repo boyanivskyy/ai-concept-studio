@@ -5,6 +5,7 @@ import { agentsConcept } from './agents';
 import { tokenizationConcept } from './tokenization';
 import { evalsConcept } from './evals';
 import { streamingConcept } from './streaming';
+import { finetuningConcept } from './finetuning';
 
 /**
  * Central registry of top-level concept tabs.
@@ -17,4 +18,5 @@ export const CONCEPTS: ConceptDefinition[] = [
   tokenizationConcept,
   evalsConcept,
   streamingConcept,
+  finetuningConcept,
 ];
