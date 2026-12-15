@@ -19,6 +19,7 @@ import {
   getSolvedCheckCount,
   MASTERY_EVENT,
 } from '../../utils/masteryProgress';
+import { BrandLogo } from '../ui/BrandLogo';
 
 interface TopNavProps {
   concepts: ConceptDefinition[];
@@ -98,10 +99,7 @@ export function TopNav({
     <>
       <header className="top-nav">
         <div className="top-nav__left">
-          <div className="top-nav__brand">
-            <div className="top-nav__mark" aria-hidden="true" />
-            <span className="top-nav__title">AI Concept Studio</span>
-          </div>
+          <BrandLogo />
 
           <span className="top-nav__divider" aria-hidden="true" />
 
@@ -192,7 +190,7 @@ export function TopNav({
           className="curriculum-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label="AI Concept Studio Curriculum"
+          aria-label="AI Visuals Curriculum"
           onClick={() => setMenuOpen(false)}
         >
           <div
