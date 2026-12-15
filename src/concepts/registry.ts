@@ -2,6 +2,7 @@ import type { ConceptDefinition } from './types';
 import { ragConcept } from './rag';
 import { attentionConcept } from './attention';
 import { agentsConcept } from './agents';
+import { tokenizationConcept } from './tokenization';
 
 /**
  * Central registry of top-level concept tabs.
@@ -11,4 +12,5 @@ export const CONCEPTS: ConceptDefinition[] = [
   ragConcept,
   attentionConcept,
   agentsConcept,
+  tokenizationConcept,
 ];
