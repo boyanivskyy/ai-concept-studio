@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, Check, RotateCcw, Sparkles, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  RotateCcw,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import type { ConceptDefinition } from '../../concepts/types';
 import {
   clearConceptProgress,
@@ -17,10 +26,19 @@ import { CheatSheetDrawer } from '../ui/CheatSheetDrawer';
 
 interface ConceptShellProps {
   concept: ConceptDefinition;
+  prevConcept?: ConceptDefinition | null;
+  nextConcept?: ConceptDefinition | null;
+  onSelectConcept?: (id: string) => void;
   children: ReactNode;
 }
 
-export function ConceptShell({ concept, children }: ConceptShellProps) {
+export function ConceptShell({
+  concept,
+  prevConcept = null,
+  nextConcept = null,
+  onSelectConcept,
+  children,
+}: ConceptShellProps) {
   const savedOnMount = useRef(getConceptProgress(concept.id));
   const initialSection =
     savedOnMount.current?.sectionId || concept.sections[0]?.id || '';
@@ -357,6 +375,95 @@ export function ConceptShell({ concept, children }: ConceptShellProps) {
           </div>
         )}
         {children}
+
+        {/* End-of-Concept Continuation Footer */}
+        <footer className="concept-footer" aria-label="Continue learning">
+          <div className="concept-footer__summary">
+            <div>
+              <div className="concept-footer__kicker mono">
+                <CheckCircle2 size={13} aria-hidden="true" />
+                <span>End of Concept {concept.number} · {concept.label}</span>
+              </div>
+              <div className="concept-footer__status">
+                {totalMasteryItems > 0 ? (
+                  <>
+                    Mastery: <strong>{solvedMasteryItems}/{totalMasteryItems}</strong>{' '}
+                    <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                      (Labs {solvedMissions}/{totalMissions} · Checks {solvedChecks}/{totalChecks})
+                    </span>
+                  </>
+                ) : (
+                  'Ready for the next topic?'
+                )}
+              </div>
+            </div>
+
+            {concept.cheatSheet && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setSheetOpen(true)}
+              >
+                <BookOpen size={13} aria-hidden="true" /> Review 1-Page Cheat Sheet
+              </button>
+            )}
+          </div>
+
+          <div className="concept-footer__nav">
+            {prevConcept && onSelectConcept ? (
+              <button
+                type="button"
+                className="footer-nav-card footer-nav-card--prev"
+                onClick={() => onSelectConcept(prevConcept.id)}
+              >
+                <span className="footer-nav-card__eyebrow mono">
+                  <ArrowLeft size={13} aria-hidden="true" /> Previous Topic
+                </span>
+                <span className="footer-nav-card__title">
+                  <span className="mono footer-nav-card__num">{prevConcept.number}</span>{' '}
+                  {prevConcept.label}
+                </span>
+                <span className="footer-nav-card__tagline">
+                  {prevConcept.tagline}
+                </span>
+              </button>
+            ) : (
+              <div aria-hidden="true" />
+            )}
+
+            {nextConcept && onSelectConcept ? (
+              <button
+                type="button"
+                className="footer-nav-card footer-nav-card--next"
+                onClick={() => onSelectConcept(nextConcept.id)}
+              >
+                <span className="footer-nav-card__eyebrow mono">
+                  Up Next · {nextConcept.estimatedMinutes ? `~${nextConcept.estimatedMinutes} min` : 'Continue'}{' '}
+                  <ArrowRight size={13} aria-hidden="true" />
+                </span>
+                <span className="footer-nav-card__title">
+                  <span className="mono footer-nav-card__num">{nextConcept.number}</span>{' '}
+                  {nextConcept.label}
+                </span>
+                <span className="footer-nav-card__tagline">
+                  {nextConcept.tagline}
+                </span>
+              </button>
+            ) : (
+              <div className="footer-nav-card footer-nav-card--done">
+                <span className="footer-nav-card__eyebrow mono">
+                  Curriculum Complete
+                </span>
+                <span className="footer-nav-card__title">
+                  You reached the end of the studio!
+                </span>
+                <span className="footer-nav-card__tagline">
+                  Press ⌘K anytime to revisit any concept or test your mastery.
+                </span>
+              </div>
+            )}
+          </div>
+        </footer>
       </main>
 
       <CheatSheetDrawer

@@ -24,8 +24,14 @@ export function App() {
   const [activeId, setActiveId] = useState<string>(getInitialConceptId);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
-  const activeConcept =
-    CONCEPTS.find((c) => c.id === activeId) ?? CONCEPTS[0];
+  const activeIndex = Math.max(
+    0,
+    CONCEPTS.findIndex((c) => c.id === activeId)
+  );
+  const activeConcept = CONCEPTS[activeIndex] ?? CONCEPTS[0];
+  const prevConcept = activeIndex > 0 ? CONCEPTS[activeIndex - 1] : null;
+  const nextConcept =
+    activeIndex < CONCEPTS.length - 1 ? CONCEPTS[activeIndex + 1] : null;
 
   useEffect(() => {
     saveLastConceptId(activeConcept.id);
@@ -50,7 +56,13 @@ export function App() {
       />
 
       {ActiveComponent ? (
-        <ConceptShell key={activeConcept.id} concept={activeConcept}>
+        <ConceptShell
+          key={activeConcept.id}
+          concept={activeConcept}
+          prevConcept={prevConcept}
+          nextConcept={nextConcept}
+          onSelectConcept={setActiveId}
+        >
           <ActiveComponent />
         </ConceptShell>
       ) : (
