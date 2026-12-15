@@ -69,6 +69,7 @@ export function ConceptShell({
   const visitedRef = useRef(visitedSections);
   visitedRef.current = visitedSections;
 
+  const railRef = useRef<HTMLElement | null>(null);
   const isRestoringRef = useRef(true);
 
   // Restore exact scroll position on mount if saved progress exists
@@ -173,6 +174,40 @@ export function ConceptShell({
     };
   }, [concept.id]);
 
+  // Keep the active section item visible inside the left rail when it scrolls out of view
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail || !activeSection) return;
+    if (rail.scrollHeight <= rail.clientHeight) return;
+
+    const activeEl = rail.querySelector<HTMLElement>(
+      `[data-section-id="${activeSection}"]`
+    );
+    if (!activeEl) return;
+
+    const railRect = rail.getBoundingClientRect();
+    const itemRect = activeEl.getBoundingClientRect();
+    const pad = 24;
+
+    if (itemRect.top < railRect.top + pad) {
+      const targetTop = Math.max(
+        0,
+        rail.scrollTop + (itemRect.top - railRect.top) - pad
+      );
+      rail.scrollTo({
+        top: targetTop,
+        behavior: isRestoringRef.current ? ('instant' as ScrollBehavior) : 'smooth',
+      });
+    } else if (itemRect.bottom > railRect.bottom - pad) {
+      const targetTop =
+        rail.scrollTop + (itemRect.bottom - railRect.bottom) + pad;
+      rail.scrollTo({
+        top: targetTop,
+        behavior: isRestoringRef.current ? ('instant' as ScrollBehavior) : 'smooth',
+      });
+    }
+  }, [activeSection]);
+
   // Also persist immediately when activeSection or visitedSections updates
   useEffect(() => {
     if (isRestoringRef.current) return;
@@ -215,7 +250,11 @@ export function ConceptShell({
 
   return (
     <div className="concept-shell">
-      <aside className="concept-rail" aria-label="Concept progression">
+      <aside
+        ref={railRef}
+        className="concept-rail"
+        aria-label="Concept progression"
+      >
         <div className="concept-rail__header">
           <div className="concept-rail__kicker">Concept {concept.number}</div>
           <div className="concept-rail__name">{concept.label}</div>
@@ -283,6 +322,7 @@ export function ConceptShell({
               <a
                 key={section.id}
                 href={`#${section.id}`}
+                data-section-id={section.id}
                 className={`rail-link ${isActive ? 'rail-link--active' : ''}`}
                 onClick={() => {
                   setActiveSection(section.id);
