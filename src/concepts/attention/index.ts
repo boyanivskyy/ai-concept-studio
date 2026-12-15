@@ -1,5 +1,9 @@
+import { lazy } from 'react';
 import type { ConceptDefinition } from '../types';
-import { AttentionConcept } from './AttentionConcept';
+
+const AttentionConcept = lazy(() =>
+  import('./AttentionConcept').then((m) => ({ default: m.AttentionConcept }))
+);
 
 export const attentionConcept: ConceptDefinition = {
   id: 'attention',

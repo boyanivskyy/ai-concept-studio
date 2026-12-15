@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BookOpen, CheckCircle2, X, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, Printer, X, XCircle } from 'lucide-react';
 import type { ConceptDefinition } from '../../concepts/types';
 
 interface CheatSheetDrawerProps {
@@ -45,14 +45,24 @@ export function CheatSheetDrawer({
             </div>
             <h2 className="sheet-drawer__title">{concept.label}</h2>
           </div>
-          <button
-            type="button"
-            className="btn sheet-drawer__close"
-            onClick={onClose}
-            aria-label="Close cheat sheet"
-          >
-            <X size={15} /> Close
-          </button>
+          <div className="sheet-drawer__actions">
+            <button
+              type="button"
+              className="btn sheet-drawer__close"
+              onClick={() => window.print()}
+              title="Print or save 1-page cheat sheet as PDF"
+            >
+              <Printer size={14} /> Print / PDF
+            </button>
+            <button
+              type="button"
+              className="btn sheet-drawer__close"
+              onClick={onClose}
+              aria-label="Close cheat sheet"
+            >
+              <X size={15} /> Close
+            </button>
+          </div>
         </div>
 
         <div className="sheet-drawer__body">

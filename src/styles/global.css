@@ -1609,6 +1609,82 @@ select {
   margin-top: 0.35rem;
 }
 
+/* Section Copy Link & Suspense Loading */
+.section-block__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+.section-copy-btn {
+  appearance: none;
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid var(--border-light);
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 110ms ease, color 110ms ease, border-color 110ms ease;
+}
+
+.section-copy-btn:hover {
+  opacity: 1;
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.section-copy-btn--copied {
+  opacity: 1;
+  color: var(--accent-green);
+  border-color: var(--accent-green);
+}
+
+.concept-loading {
+  padding: 4rem 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.sheet-drawer__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+/* Clean 1-Page Cheat Sheet Print Mode */
+@media print {
+  .top-nav,
+  .concept-rail,
+  .concept-main,
+  .sheet-drawer__actions {
+    display: none !important;
+  }
+
+  .sheet-backdrop {
+    position: static !important;
+    background: transparent !important;
+    display: block !important;
+  }
+
+  .sheet-drawer {
+    width: 100% !important;
+    height: auto !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  .sheet-drawer__body {
+    overflow: visible !important;
+    padding: 0.75rem 0 !important;
+  }
+}
+
 /* End-of-Concept Continuation Footer */
 .concept-footer {
   margin-top: 3.5rem;

@@ -1,5 +1,9 @@
+import { lazy } from 'react';
 import type { ConceptDefinition } from '../types';
-import { AgentsConcept } from './AgentsConcept';
+
+const AgentsConcept = lazy(() =>
+  import('./AgentsConcept').then((m) => ({ default: m.AgentsConcept }))
+);
 
 export const agentsConcept: ConceptDefinition = {
   id: 'agents',

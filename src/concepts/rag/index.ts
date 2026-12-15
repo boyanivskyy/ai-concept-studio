@@ -1,5 +1,9 @@
+import { lazy } from 'react';
 import type { ConceptDefinition } from '../types';
-import { RagConcept } from './RagConcept';
+
+const RagConcept = lazy(() =>
+  import('./RagConcept').then((m) => ({ default: m.RagConcept }))
+);
 
 export const ragConcept: ConceptDefinition = {
   id: 'rag',

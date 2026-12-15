@@ -1,5 +1,9 @@
+import { lazy } from 'react';
 import type { ConceptDefinition } from '../types';
-import { StreamingConcept } from './StreamingConcept';
+
+const StreamingConcept = lazy(() =>
+  import('./StreamingConcept').then((m) => ({ default: m.StreamingConcept }))
+);
 
 export const streamingConcept: ConceptDefinition = {
   id: 'streaming',
