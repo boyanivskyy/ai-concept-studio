@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookMarked,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Layers,
   LayoutGrid,
   Moon,
   Search,
@@ -19,6 +21,7 @@ import {
   getSolvedCheckCount,
   MASTERY_EVENT,
 } from '../../utils/masteryProgress';
+import { GLOSSARY_ENTRIES } from '../../data/glossary';
 import { BrandLogo } from '../ui/BrandLogo';
 
 interface TopNavProps {
@@ -29,6 +32,30 @@ interface TopNavProps {
   onToggleTheme: () => void;
 }
 
+type ModalTab = 'grid' | 'stack' | 'glossary';
+
+const STACK_LAYERS: Array<{
+  layer: string;
+  subtitle: string;
+  conceptIds: string[];
+}> = [
+  {
+    layer: 'Layer 3 · Product & Autonomy',
+    subtitle: 'What users interact with — loops, tools, live streams & typed UI',
+    conceptIds: ['agents', 'streaming'],
+  },
+  {
+    layer: 'Layer 2 · Knowledge & Quality',
+    subtitle: 'Grounding private data and proving reliability before shipping',
+    conceptIds: ['rag', 'evals'],
+  },
+  {
+    layer: 'Layer 1 · Model Core & Adaptation',
+    subtitle: 'How Transformers read tokens, attend to context, and specialize',
+    conceptIds: ['attention', 'tokenization', 'finetuning'],
+  },
+];
+
 export function TopNav({
   concepts,
   activeId,
@@ -37,6 +64,7 @@ export function TopNav({
   onToggleTheme,
 }: TopNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [modalTab, setModalTab] = useState<ModalTab>('grid');
   const [query, setQuery] = useState('');
   const [, setMasteryTick] = useState(0);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -50,14 +78,12 @@ export function TopNav({
   const nextConcept =
     activeIndex < concepts.length - 1 ? concepts[activeIndex + 1] : null;
 
-  // Refresh progress badges whenever mastery updates
   useEffect(() => {
     const sync = () => setMasteryTick((t) => t + 1);
     window.addEventListener(MASTERY_EVENT, sync);
     return () => window.removeEventListener(MASTERY_EVENT, sync);
   }, []);
 
-  // Global Cmd+K / Ctrl+K shortcut to open curriculum switcher + Escape to close
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -90,7 +116,19 @@ export function TopNav({
     );
   }, [concepts, query]);
 
+  const filteredGlossary = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return GLOSSARY_ENTRIES;
+    return GLOSSARY_ENTRIES.filter(
+      (g) =>
+        g.term.toLowerCase().includes(q) ||
+        (g.expansion && g.expansion.toLowerCase().includes(q)) ||
+        g.definition.toLowerCase().includes(q)
+    );
+  }, [query]);
+
   function handleSelect(id: string) {
+    if (!concepts.some((c) => c.id === id)) return;
     onSelect(id);
     setMenuOpen(false);
   }
@@ -161,10 +199,10 @@ export function TopNav({
             type="button"
             className="kbd-trigger mono"
             onClick={() => setMenuOpen(true)}
-            title="Browse all topics (Cmd+K / Ctrl+K)"
+            title="Browse all topics, stack map, and glossary (Cmd+K / Ctrl+K)"
           >
             <Search size={13} aria-hidden="true" />
-            <span>Topics</span>
+            <span>Explore</span>
             <kbd>⌘K</kbd>
           </button>
 
@@ -205,7 +243,11 @@ export function TopNav({
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Jump to a concept or topic (e.g. RAG, KV Cache, JSON, Evals)..."
+                  placeholder={
+                    modalTab === 'glossary'
+                      ? 'Search glossary terms (HNSW, RoPE, KV Cache, LoRA, TTFT)...'
+                      : 'Jump to a concept or topic (RAG, KV Cache, JSON, Evals, LoRA)...'
+                  }
                   className="curriculum-search__input"
                 />
                 {query && (
@@ -230,95 +272,230 @@ export function TopNav({
               </button>
             </div>
 
+            <div className="curriculum-tabs">
+              <button
+                type="button"
+                className={`curriculum-tab ${modalTab === 'grid' ? 'curriculum-tab--active' : ''}`}
+                onClick={() => setModalTab('grid')}
+              >
+                <LayoutGrid size={13} aria-hidden="true" />
+                <span>All Concepts ({concepts.length})</span>
+              </button>
+              <button
+                type="button"
+                className={`curriculum-tab ${modalTab === 'stack' ? 'curriculum-tab--active' : ''}`}
+                onClick={() => setModalTab('stack')}
+              >
+                <Layers size={13} aria-hidden="true" />
+                <span>AI Stack Map</span>
+              </button>
+              <button
+                type="button"
+                className={`curriculum-tab ${modalTab === 'glossary' ? 'curriculum-tab--active' : ''}`}
+                onClick={() => setModalTab('glossary')}
+              >
+                <BookMarked size={13} aria-hidden="true" />
+                <span>Glossary ({GLOSSARY_ENTRIES.length})</span>
+              </button>
+            </div>
+
             <div className="curriculum-modal__body">
-              <div className="curriculum-meta mono">
-                <span>
-                  CURRICULUM · {filteredConcepts.length} OF {concepts.length} CONCEPTS
-                </span>
-                <span>Progress &amp; mastery auto-saved locally</span>
-              </div>
+              {modalTab === 'grid' && (
+                <>
+                  <div className="curriculum-meta mono">
+                    <span>
+                      CURRICULUM · {filteredConcepts.length} OF {concepts.length} CONCEPTS
+                    </span>
+                    <span>Progress &amp; mastery auto-saved locally</span>
+                  </div>
 
-              {filteredConcepts.length === 0 ? (
-                <div className="curriculum-empty">
-                  No concepts match “{query}”. Try searching for RAG, Attention,
-                  Agents, Tokenization, Evals, or Streaming.
-                </div>
-              ) : (
-                <div className="curriculum-grid">
-                  {filteredConcepts.map((concept) => {
-                    const isActive = concept.id === activeConcept.id;
-                    const progress = getConceptProgress(concept.id);
-                    const visited = progress?.visitedSections.length ?? 0;
-                    const totalSections = concept.sections.length;
+                  {filteredConcepts.length === 0 ? (
+                    <div className="curriculum-empty">
+                      No concepts match “{query}”. Try searching for RAG, Attention,
+                      Agents, Tokenization, Evals, Streaming, or Fine-Tuning.
+                    </div>
+                  ) : (
+                    <div className="curriculum-grid">
+                      {filteredConcepts.map((concept) => {
+                        const isActive = concept.id === activeConcept.id;
+                        const progress = getConceptProgress(concept.id);
+                        const visited = progress?.visitedSections.length ?? 0;
+                        const totalSections = concept.sections.length;
 
-                    const mastery = getConceptMastery(concept.id);
-                    const totalMastery =
-                      (concept.totalMissions ?? 0) + (concept.totalChecks ?? 0);
-                    const solvedMastery =
-                      mastery.completedMissions.length +
-                      getSolvedCheckCount(mastery);
-                    const isMastered =
-                      totalMastery > 0 && solvedMastery >= totalMastery;
+                        const mastery = getConceptMastery(concept.id);
+                        const totalMastery =
+                          (concept.totalMissions ?? 0) + (concept.totalChecks ?? 0);
+                        const solvedMastery =
+                          mastery.completedMissions.length +
+                          getSolvedCheckCount(mastery);
+                        const isMastered =
+                          totalMastery > 0 && solvedMastery >= totalMastery;
+
+                        return (
+                          <button
+                            key={concept.id}
+                            type="button"
+                            className={`curriculum-card ${
+                              isActive ? 'curriculum-card--active' : ''
+                            }`}
+                            onClick={() => handleSelect(concept.id)}
+                          >
+                            <div className="curriculum-card__top">
+                              <span className="curriculum-card__num mono">
+                                {concept.number}
+                              </span>
+                              <div className="curriculum-card__badges mono">
+                                {concept.estimatedMinutes && (
+                                  <span className="curriculum-badge">
+                                    <Clock size={11} aria-hidden="true" />
+                                    {concept.estimatedMinutes}m
+                                  </span>
+                                )}
+                                {isMastered ? (
+                                  <span className="curriculum-badge curriculum-badge--done">
+                                    <CheckCircle2 size={11} aria-hidden="true" />
+                                    Mastered
+                                  </span>
+                                ) : (
+                                  totalMastery > 0 &&
+                                  solvedMastery > 0 && (
+                                    <span className="curriculum-badge curriculum-badge--progress">
+                                      {solvedMastery}/{totalMastery} solved
+                                    </span>
+                                  )
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="curriculum-card__title">
+                              {concept.label}
+                              {isActive && (
+                                <span className="curriculum-card__current mono">
+                                  CURRENT
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="curriculum-card__tagline">
+                              {concept.tagline}
+                            </div>
+
+                            <div className="curriculum-card__footer mono">
+                              <span>
+                                {visited}/{totalSections} sections read
+                              </span>
+                              <span className="curriculum-card__go">Open →</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {modalTab === 'stack' && (
+                <div className="stack-map">
+                  <div className="curriculum-meta mono">
+                    <span>HOW MODERN AI SYSTEMS STACK TOGETHER</span>
+                    <span>Click any block to jump in</span>
+                  </div>
+                  {STACK_LAYERS.map((tier, idx) => {
+                    const layerConcepts = tier.conceptIds
+                      .map((id) => concepts.find((c) => c.id === id))
+                      .filter((c): c is ConceptDefinition => Boolean(c));
 
                     return (
-                      <button
-                        key={concept.id}
-                        type="button"
-                        className={`curriculum-card ${
-                          isActive ? 'curriculum-card--active' : ''
-                        }`}
-                        onClick={() => handleSelect(concept.id)}
-                      >
-                        <div className="curriculum-card__top">
-                          <span className="curriculum-card__num mono">
-                            {concept.number}
-                          </span>
-                          <div className="curriculum-card__badges mono">
-                            {concept.estimatedMinutes && (
-                              <span className="curriculum-badge">
-                                <Clock size={11} aria-hidden="true" />
-                                {concept.estimatedMinutes}m
-                              </span>
-                            )}
-                            {isMastered ? (
-                              <span className="curriculum-badge curriculum-badge--done">
-                                <CheckCircle2 size={11} aria-hidden="true" />
-                                Mastered
-                              </span>
-                            ) : (
-                              totalMastery > 0 &&
-                              solvedMastery > 0 && (
-                                <span className="curriculum-badge curriculum-badge--progress">
-                                  {solvedMastery}/{totalMastery} solved
-                                </span>
-                              )
-                            )}
+                      <div key={tier.layer} className="stack-layer">
+                        <div className="stack-layer__head">
+                          <span className="stack-layer__name mono">{tier.layer}</span>
+                          <span className="stack-layer__sub">{tier.subtitle}</span>
+                        </div>
+                        <div className="stack-layer__nodes">
+                          {layerConcepts.map((c) => {
+                            const isActive = c.id === activeConcept.id;
+                            const mastery = getConceptMastery(c.id);
+                            const totalM =
+                              (c.totalMissions ?? 0) + (c.totalChecks ?? 0);
+                            const solvedM =
+                              mastery.completedMissions.length +
+                              getSolvedCheckCount(mastery);
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                className={`stack-node ${
+                                  isActive ? 'stack-node--active' : ''
+                                }`}
+                                onClick={() => handleSelect(c.id)}
+                              >
+                                <span className="mono stack-node__num">{c.number}</span>
+                                <span className="stack-node__title">{c.label}</span>
+                                {totalM > 0 && (
+                                  <span className="mono stack-node__stat">
+                                    {solvedM}/{totalM}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {idx < STACK_LAYERS.length - 1 && (
+                          <div className="stack-arrow mono" aria-hidden="true">
+                            ↑ built on top of ↑
                           </div>
-                        </div>
-
-                        <div className="curriculum-card__title">
-                          {concept.label}
-                          {isActive && (
-                            <span className="curriculum-card__current mono">
-                              CURRENT
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="curriculum-card__tagline">
-                          {concept.tagline}
-                        </div>
-
-                        <div className="curriculum-card__footer mono">
-                          <span>
-                            {visited}/{totalSections} sections read
-                          </span>
-                          <span className="curriculum-card__go">Open →</span>
-                        </div>
-                      </button>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
+              )}
+
+              {modalTab === 'glossary' && (
+                <>
+                  <div className="curriculum-meta mono">
+                    <span>
+                      AI ENGINEERING GLOSSARY · {filteredGlossary.length} TERMS
+                    </span>
+                    <span>Click a concept badge to study it deeply</span>
+                  </div>
+                  <div className="glossary-list">
+                    {filteredGlossary.map((entry) => {
+                      const hasConcept = concepts.some(
+                        (c) => c.id === entry.conceptId
+                      );
+                      return (
+                        <div key={entry.id} className="glossary-row">
+                          <div className="glossary-row__head">
+                            <div>
+                              <strong className="glossary-row__term">
+                                {entry.term}
+                              </strong>
+                              {entry.expansion && (
+                                <span className="glossary-row__exp">
+                                  {' '}
+                                  — {entry.expansion}
+                                </span>
+                              )}
+                            </div>
+                            {hasConcept && (
+                              <button
+                                type="button"
+                                className="glossary-row__link mono"
+                                onClick={() => handleSelect(entry.conceptId)}
+                              >
+                                {entry.conceptLabel} →
+                              </button>
+                            )}
+                          </div>
+                          <div className="glossary-row__def">
+                            {entry.definition}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
               )}
             </div>
           </div>

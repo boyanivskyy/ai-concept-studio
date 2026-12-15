@@ -1609,6 +1609,239 @@ select {
   margin-top: 0.35rem;
 }
 
+/* Curriculum Modal Tabs, Stack Map & Glossary */
+.curriculum-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem 0;
+  background: var(--bg-paper);
+  border-bottom: 1px solid var(--border-mid);
+}
+
+.curriculum-tab {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  padding: 0.48rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  position: relative;
+  top: 1px;
+}
+
+.curriculum-tab:hover {
+  color: var(--ink-primary);
+}
+
+.curriculum-tab--active {
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  border-color: var(--border-mid);
+}
+
+.stack-map {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.stack-layer {
+  border: 1px solid var(--border-mid);
+  background: var(--bg-paper);
+  padding: 0.85rem 1rem;
+}
+
+.stack-layer__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.stack-layer__name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent-blue);
+}
+
+.stack-layer__sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.stack-layer__nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.stack-node {
+  appearance: none;
+  flex: 1 1 170px;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-mid);
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: border-color 110ms ease, background-color 110ms ease;
+}
+
+.stack-node:hover {
+  border-color: var(--ink-primary);
+  background: var(--bg-subtle);
+}
+
+.stack-node--active {
+  border-color: var(--accent-red);
+  box-shadow: inset 3px 0 0 var(--accent-red);
+}
+
+.stack-node__num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-red);
+}
+
+.stack-node__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.stack-node__stat {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.stack-arrow {
+  text-align: center;
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  margin-top: 0.65rem;
+  letter-spacing: 0.06em;
+}
+
+.glossary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.glossary-row {
+  border: 1px solid var(--border-mid);
+  background: var(--bg-paper);
+  padding: 0.75rem 0.9rem;
+}
+
+.glossary-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.25rem;
+}
+
+.glossary-row__term {
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+}
+
+.glossary-row__exp {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.glossary-row__link {
+  appearance: none;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-mid);
+  color: var(--accent-blue);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.18rem 0.5rem;
+  cursor: pointer;
+}
+
+.glossary-row__link:hover {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+}
+
+.glossary-row__def {
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+/* Inline Glossary Tooltip */
+.glossary-term {
+  position: relative;
+  display: inline;
+}
+
+.glossary-term__trigger {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dotted var(--accent-blue);
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--ink-primary);
+  font-weight: 600;
+  cursor: help;
+}
+
+.glossary-term__popover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 40;
+  width: min(300px, 80vw);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.glossary-term__title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.glossary-term__exp {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.glossary-term__def {
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
 /* Section Copy Link & Suspense Loading */
 .section-block__meta {
   display: inline-flex;
