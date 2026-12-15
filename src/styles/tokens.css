@@ -1,0 +1,98 @@
+/* High-Contrast Swiss Studio Design Tokens (Light + Refined Dark) */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas: #ffffff;
+  --bg-paper: #f6f6f3;
+  --bg-subtle: #ecece7;
+  --bg-svg: #fafaf7;
+  --bg-ink: #0b0b0c;
+
+  /* Ink & Borders */
+  --ink-primary: #0b0b0c;
+  --ink-secondary: #404045;
+  --ink-muted: #6e6e75;
+  --ink-inverse: #ffffff;
+  --border-strong: #0b0b0c;
+  --border-mid: #c9c9c2;
+  --border-light: #e4e4de;
+
+  /* Chrome & Active Control Surfaces */
+  --chrome-bar-bg: #0b0b0c;
+  --chrome-bar-ink: #ffffff;
+  --chrome-bar-muted: #b7b7bf;
+  --tab-active-bg: #0b0b0c;
+  --tab-active-ink: #ffffff;
+  --btn-border: #0b0b0c;
+  --btn-active-bg: #0b0b0c;
+  --btn-active-ink: #ffffff;
+  --btn-active-border: #0b0b0c;
+  --lab-border: #0b0b0c;
+  --lab-border-width: 2px;
+
+  /* Semantic Signal Accents */
+  --accent-red: #e02e1e;
+  --accent-red-soft: #fdebe9;
+  --accent-blue: #1648d8;
+  --accent-blue-soft: #e9effe;
+  --accent-amber: #c77c00;
+  --accent-amber-soft: #fef4df;
+  --accent-green: #0b8a55;
+  --accent-green-soft: #e6f6ef;
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout */
+  --nav-height: 60px;
+  --rail-width: 248px;
+  --content-max: 860px;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-canvas: #0c0c0f;
+  --bg-paper: #141419;
+  --bg-subtle: #1d1d24;
+  --bg-svg: #111116;
+  --bg-ink: #08080b;
+
+  /* Ink & Borders (subtle dark graphite, never harsh white) */
+  --ink-primary: #ececef;
+  --ink-secondary: #a8a8b3;
+  --ink-muted: #767682;
+  --ink-inverse: #0c0c0f;
+  --border-strong: #2c2c36;
+  --border-mid: #25252e;
+  --border-light: #1d1d24;
+
+  /* Chrome & Active Control Surfaces */
+  --chrome-bar-bg: #18181f;
+  --chrome-bar-ink: #ececef;
+  --chrome-bar-muted: #848492;
+  --tab-active-bg: #1a1a22;
+  --tab-active-ink: #ffffff;
+  --btn-border: #2f2f3b;
+  --btn-active-bg: #262632;
+  --btn-active-ink: #ffffff;
+  --btn-active-border: #4a4a5e;
+  --lab-border: #2b2b36;
+  --lab-border-width: 1px;
+
+  /* Semantic Signal Accents (calibrated for dark contrast) */
+  --accent-red: #f05242;
+  --accent-red-soft: rgba(240, 82, 66, 0.13);
+  --accent-blue: #5b8af5;
+  --accent-blue-soft: rgba(91, 138, 245, 0.14);
+  --accent-amber: #e6a229;
+  --accent-amber-soft: rgba(230, 162, 41, 0.13);
+  --accent-green: #24b878;
+  --accent-green-soft: rgba(36, 184, 120, 0.13);
+}
