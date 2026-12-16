@@ -1609,6 +1609,162 @@ select {
   margin-top: 0.35rem;
 }
 
+/* Nav Incident Lab Button & Incident Lab Page */
+.nav-lab-btn {
+  appearance: none;
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  border: 1px solid var(--btn-border);
+  padding: 0.36rem 0.68rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.nav-lab-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--ink-primary);
+}
+
+.nav-lab-btn--active {
+  border-color: var(--accent-red);
+  background: var(--accent-red-soft);
+  color: var(--accent-red);
+}
+
+.incident-scorebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.incident-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.incident-tab {
+  appearance: none;
+  text-align: left;
+  background: var(--bg-paper);
+  border: 1px solid var(--border-mid);
+  padding: 0.85rem 0.95rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.incident-tab:hover {
+  border-color: var(--ink-primary);
+}
+
+.incident-tab--active {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+}
+
+.incident-tab--done {
+  border-color: var(--accent-green);
+}
+
+.incident-tab__top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.incident-tab__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.incident-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.incident-opt {
+  appearance: none;
+  text-align: left;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-mid);
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: border-color 110ms ease, background-color 110ms ease;
+}
+
+.incident-opt:hover {
+  border-color: var(--ink-primary);
+  background: var(--bg-subtle);
+}
+
+.incident-opt--ok {
+  border-color: var(--accent-green);
+  background: var(--accent-green-soft);
+}
+
+.incident-opt--err {
+  border-color: var(--accent-red);
+  background: var(--accent-red-soft);
+}
+
+.incident-opt__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.incident-opt__label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.4;
+}
+
+.incident-opt__feedback {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border-light);
+}
+
+@media (max-width: 980px) {
+  .incident-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .incident-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .nav-lab-btn span {
+    display: none;
+  }
+}
+
 /* Clickable Brand Logo Button */
 .brand-home-btn {
   appearance: none;

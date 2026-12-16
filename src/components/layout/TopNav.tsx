@@ -11,6 +11,7 @@ import {
   Moon,
   Search,
   Sun,
+  Wrench,
   X,
 } from 'lucide-react';
 import type { ConceptDefinition } from '../../concepts/types';
@@ -27,8 +28,10 @@ import { BrandLogo } from '../ui/BrandLogo';
 interface TopNavProps {
   concepts: ConceptDefinition[];
   activeId: string | null;
+  isIncidentsActive?: boolean;
   onSelect: (id: string) => void;
   onGoHome: () => void;
+  onOpenIncidents: () => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
 }
@@ -41,27 +44,29 @@ const STACK_LAYERS: Array<{
   conceptIds: string[];
 }> = [
   {
-    layer: 'Layer 3 · Product & Autonomy',
-    subtitle: 'What users interact with — loops, tools, live streams & typed UI',
-    conceptIds: ['agents', 'streaming'],
+    layer: 'Layer 3 · Product, Tools & Autonomy',
+    subtitle: 'Agent loops, standardized MCP tools, and streamed React UI',
+    conceptIds: ['agents', 'mcp', 'streaming'],
   },
   {
-    layer: 'Layer 2 · Knowledge & Quality',
-    subtitle: 'Grounding private data and proving reliability before shipping',
+    layer: 'Layer 2 · Grounding & Verification',
+    subtitle: 'Private data retrieval and CI regression tests that make AI reliable',
     conceptIds: ['rag', 'evals'],
   },
   {
-    layer: 'Layer 1 · Model Core & Adaptation',
-    subtitle: 'How Transformers read tokens, attend to context, and specialize',
-    conceptIds: ['attention', 'tokenization', 'finetuning'],
+    layer: 'Layer 1 · Model Core, Adaptation & Hardware',
+    subtitle: 'Tokens, self-attention, LoRA adapters, quantization & WebGPU',
+    conceptIds: ['tokenization', 'attention', 'finetuning', 'inference'],
   },
 ];
 
 export function TopNav({
   concepts,
   activeId,
+  isIncidentsActive = false,
   onSelect,
   onGoHome,
+  onOpenIncidents,
   theme,
   onToggleTheme,
 }: TopNavProps) {
@@ -188,6 +193,18 @@ export function TopNav({
         </div>
 
         <div className="top-nav__right">
+          <button
+            type="button"
+            className={`nav-lab-btn mono ${
+              isIncidentsActive ? 'nav-lab-btn--active' : ''
+            }`}
+            onClick={onOpenIncidents}
+            title="Debug 4 Broken Production AI Systems"
+          >
+            <Wrench size={13} aria-hidden="true" />
+            <span>Incident Lab</span>
+          </button>
+
           <div className="top-nav__stepper" role="group" aria-label="Sequential concept navigation">
             <button
               type="button"

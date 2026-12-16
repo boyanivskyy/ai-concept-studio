@@ -2,38 +2,45 @@ import { Suspense, useEffect, useState } from 'react';
 import { TopNav } from './components/layout/TopNav';
 import { ConceptShell } from './components/layout/ConceptShell';
 import { VisualAtlasHome } from './components/home/VisualAtlasHome';
+import { IncidentLabPage } from './components/incidents/IncidentLabPage';
 import { CONCEPTS } from './concepts/registry';
 import { saveLastConceptId } from './utils/readingProgress';
 import { applyTheme, getInitialTheme, type ThemeMode } from './utils/theme';
 
-function getInitialActiveConceptId(): string | null {
+type AppRoute =
+  | { view: 'home' }
+  | { view: 'incidents' }
+  | { view: 'concept'; conceptId: string };
+
+function getInitialRoute(): AppRoute {
   const params = new URLSearchParams(window.location.search);
+  if (params.get('view') === 'incidents') {
+    return { view: 'incidents' };
+  }
+
   const queryConcept = params.get('concept');
   if (queryConcept && CONCEPTS.some((c) => c.id === queryConcept)) {
-    return queryConcept;
+    return { view: 'concept', conceptId: queryConcept };
   }
 
   const hash = window.location.hash.replace('#concept=', '');
   if (CONCEPTS.some((c) => c.id === hash)) {
-    return hash;
+    return { view: 'concept', conceptId: hash };
   }
 
-  // Default to the Visual Atlas Home (which offers 1-click Continue if prior progress exists)
-  return null;
+  return { view: 'home' };
 }
 
 export function App() {
-  const [activeId, setActiveId] = useState<string | null>(
-    getInitialActiveConceptId
-  );
+  const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
+  const activeId = route.view === 'concept' ? route.conceptId : null;
   const activeIndex = activeId
     ? CONCEPTS.findIndex((c) => c.id === activeId)
     : -1;
   const activeConcept = activeIndex >= 0 ? CONCEPTS[activeIndex] : null;
-  const prevConcept =
-    activeIndex > 0 ? CONCEPTS[activeIndex - 1] : null;
+  const prevConcept = activeIndex > 0 ? CONCEPTS[activeIndex - 1] : null;
   const nextConcept =
     activeIndex >= 0 && activeIndex < CONCEPTS.length - 1
       ? CONCEPTS[activeIndex + 1]
@@ -41,18 +48,27 @@ export function App() {
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (activeConcept) {
+    if (route.view === 'concept' && activeConcept) {
       saveLastConceptId(activeConcept.id);
+      url.searchParams.delete('view');
       if (url.searchParams.get('concept') !== activeConcept.id) {
         url.searchParams.set('concept', activeConcept.id);
         window.history.replaceState(null, '', url.toString());
       }
-    } else if (url.searchParams.has('concept')) {
+    } else if (route.view === 'incidents') {
       url.searchParams.delete('concept');
       url.hash = '';
+      url.searchParams.set('view', 'incidents');
       window.history.replaceState(null, '', url.toString());
+    } else {
+      if (url.searchParams.has('concept') || url.searchParams.has('view')) {
+        url.searchParams.delete('concept');
+        url.searchParams.delete('view');
+        url.hash = '';
+        window.history.replaceState(null, '', url.toString());
+      }
     }
-  }, [activeConcept]);
+  }, [route, activeConcept]);
 
   useEffect(() => {
     applyTheme(theme);
@@ -62,14 +78,20 @@ export function App() {
     if (id !== activeId && window.location.hash) {
       const url = new URL(window.location.href);
       url.hash = '';
+      url.searchParams.delete('view');
       url.searchParams.set('concept', id);
       window.history.replaceState(null, '', url.toString());
     }
-    setActiveId(id);
+    setRoute({ view: 'concept', conceptId: id });
   }
 
   function handleGoHome() {
-    setActiveId(null);
+    setRoute({ view: 'home' });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }
+
+  function handleOpenIncidents() {
+    setRoute({ view: 'incidents' });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }
 
@@ -80,20 +102,28 @@ export function App() {
       <TopNav
         concepts={CONCEPTS}
         activeId={activeConcept?.id ?? null}
+        isIncidentsActive={route.view === 'incidents'}
         onSelect={handleSelectConcept}
         onGoHome={handleGoHome}
+        onOpenIncidents={handleOpenIncidents}
         theme={theme}
         onToggleTheme={() =>
           setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
         }
       />
 
-      {!activeConcept ? (
+      {route.view === 'home' ? (
         <VisualAtlasHome
           concepts={CONCEPTS}
           onSelectConcept={handleSelectConcept}
+          onOpenIncidents={handleOpenIncidents}
         />
-      ) : ActiveComponent ? (
+      ) : route.view === 'incidents' ? (
+        <IncidentLabPage
+          onOpenConcept={handleSelectConcept}
+          onGoHome={handleGoHome}
+        />
+      ) : ActiveComponent && activeConcept ? (
         <ConceptShell
           key={activeConcept.id}
           concept={activeConcept}
@@ -111,15 +141,7 @@ export function App() {
             <ActiveComponent />
           </Suspense>
         </ConceptShell>
-      ) : (
-        <main className="coming-soon">
-          <span className="pill pill--ink">
-            Concept {activeConcept.number} · Planned
-          </span>
-          <h2>{activeConcept.label}</h2>
-          <p>{activeConcept.tagline}</p>
-        </main>
-      )}
+      ) : null}
     </div>
   );
 }

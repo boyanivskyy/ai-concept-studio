@@ -7,6 +7,7 @@ import {
   Compass,
   Play,
   Sparkles,
+  Wrench,
 } from 'lucide-react';
 import type { ConceptDefinition } from '../../concepts/types';
 import {
@@ -24,16 +25,19 @@ import { EndToEndSandbox } from './EndToEndSandbox';
 interface VisualAtlasHomeProps {
   concepts: ConceptDefinition[];
   onSelectConcept: (id: string) => void;
+  onOpenIncidents: () => void;
 }
 
 const DEPENDENCIES: Record<string, string[]> = {
-  tokenization: ['attention', 'rag', 'streaming', 'finetuning'],
-  attention: ['tokenization', 'rag', 'agents', 'finetuning'],
-  finetuning: ['tokenization', 'attention', 'evals'],
-  rag: ['tokenization', 'attention', 'evals', 'agents'],
+  tokenization: ['attention', 'rag', 'streaming', 'finetuning', 'inference'],
+  attention: ['tokenization', 'rag', 'agents', 'finetuning', 'inference'],
+  finetuning: ['tokenization', 'attention', 'evals', 'inference'],
+  inference: ['attention', 'tokenization', 'finetuning', 'streaming'],
+  rag: ['tokenization', 'attention', 'evals', 'agents', 'mcp'],
   evals: ['rag', 'agents', 'streaming', 'finetuning'],
-  agents: ['rag', 'attention', 'evals', 'streaming'],
-  streaming: ['tokenization', 'agents', 'evals'],
+  agents: ['rag', 'attention', 'evals', 'streaming', 'mcp'],
+  mcp: ['agents', 'rag', 'streaming', 'evals'],
+  streaming: ['tokenization', 'agents', 'evals', 'inference'],
 };
 
 const ATLAS_LAYERS: Array<{
@@ -44,9 +48,9 @@ const ATLAS_LAYERS: Array<{
 }> = [
   {
     id: 'product',
-    label: 'Layer 3 · Product & Autonomy',
-    desc: 'Where users feel intelligence: agent loops, tool calls & streamed React UI',
-    ids: ['agents', 'streaming'],
+    label: 'Layer 3 · Product, Tools & Autonomy',
+    desc: 'Where users feel intelligence: agent loops, MCP tools & streamed React UI',
+    ids: ['agents', 'mcp', 'streaming'],
   },
   {
     id: 'knowledge',
@@ -56,15 +60,16 @@ const ATLAS_LAYERS: Array<{
   },
   {
     id: 'core',
-    label: 'Layer 1 · Model Core & Adaptation',
-    desc: 'Tokens, self-attention, KV caching, LoRA adapters & test-time reasoning',
-    ids: ['tokenization', 'attention', 'finetuning'],
+    label: 'Layer 1 · Model Core, Adaptation & Hardware',
+    desc: 'Tokens, self-attention, LoRA adapters, 4-bit quantization & browser WebGPU',
+    ids: ['tokenization', 'attention', 'finetuning', 'inference'],
   },
 ];
 
 export function VisualAtlasHome({
   concepts,
   onSelectConcept,
+  onOpenIncidents,
 }: VisualAtlasHomeProps) {
   const [selectedTrackId, setSelectedTrackId] = useState(LEARNING_TRACKS[0].id);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -110,7 +115,7 @@ export function VisualAtlasHome({
         <div className="atlas-hero__inner">
           <div className="atlas-hero__kicker mono">
             <Compass size={13} aria-hidden="true" />
-            <span>INTERACTIVE AI ENGINEERING ATLAS · 7 VISUAL MONOGRAPHS</span>
+            <span>INTERACTIVE AI ENGINEERING ATLAS · {concepts.length} VISUAL MONOGRAPHS</span>
           </div>
 
           <h1 className="atlas-hero__title">
@@ -155,13 +160,22 @@ export function VisualAtlasHome({
               <Sparkles size={14} />
               <span>Run End-to-End AI Sandbox</span>
             </a>
+
+            <button
+              type="button"
+              className="btn atlas-cta"
+              onClick={onOpenIncidents}
+            >
+              <Wrench size={14} />
+              <span>Debug 4 Production Incidents</span>
+            </button>
           </div>
 
           {/* Studio Metrics Strip */}
           <div className="atlas-stats">
             <div className="atlas-stat">
               <span className="atlas-stat__label mono">Interactive Labs</span>
-              <span className="atlas-stat__val mono">30+</span>
+              <span className="atlas-stat__val mono">36+ Live Sims</span>
             </div>
             <div className="atlas-stat">
               <span className="atlas-stat__label mono">Your Mastery</span>
@@ -179,11 +193,11 @@ export function VisualAtlasHome({
             </div>
             <div className="atlas-stat">
               <span className="atlas-stat__label mono">Cheat Sheets</span>
-              <span className="atlas-stat__val mono">7 Printable PDFs</span>
+              <span className="atlas-stat__val mono">{concepts.length} Printable PDFs</span>
             </div>
             <div className="atlas-stat">
-              <span className="atlas-stat__label mono">Shortcut</span>
-              <span className="atlas-stat__val mono">⌘K Search &amp; Glossary</span>
+              <span className="atlas-stat__label mono">Capstone</span>
+              <span className="atlas-stat__val mono">4 Incident Debuggers</span>
             </div>
           </div>
         </div>
