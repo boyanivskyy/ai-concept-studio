@@ -147,6 +147,39 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     conceptId: 'finetuning',
     conceptLabel: '07 Fine-Tuning',
   },
+  {
+    id: 'mcp',
+    term: 'MCP',
+    expansion: 'Model Context Protocol',
+    definition:
+      'Open JSON-RPC 2.0 standard connecting AI Hosts to external Tools, Resources, and Prompts — collapsing M × N custom connectors into M + N.',
+    conceptId: 'mcp',
+    conceptLabel: '08 MCP',
+  },
+  {
+    id: 'quantization',
+    term: 'Quantization (INT8 / Q4)',
+    definition:
+      'Maps 16-bit floating-point model weights onto 8-bit or 4-bit integer grids, cutting GPU VRAM by ~72% and accelerating memory-bound token decoding.',
+    conceptId: 'inference',
+    conceptLabel: '09 Inference & Edge',
+  },
+  {
+    id: 'speculative-decoding',
+    term: 'Speculative Decoding',
+    definition:
+      'A tiny draft model proposes 4–5 tokens and the big target model verifies them in 1 parallel forward pass — delivering 2–3× lossless speedup.',
+    conceptId: 'inference',
+    conceptLabel: '09 Inference & Edge',
+  },
+  {
+    id: 'webgpu',
+    term: 'Browser WebGPU AI',
+    definition:
+      'Runs small quantized LLMs (1B–3B) and embeddings directly on the user’s GPU inside the browser tab at $0 API cost and 100% local privacy.',
+    conceptId: 'inference',
+    conceptLabel: '09 Inference & Edge',
+  },
 ];
 
 export const GLOSSARY_MAP: Record<string, GlossaryEntry> = Object.fromEntries(

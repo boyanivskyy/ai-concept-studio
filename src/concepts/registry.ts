@@ -6,10 +6,12 @@ import { tokenizationConcept } from './tokenization';
 import { evalsConcept } from './evals';
 import { streamingConcept } from './streaming';
 import { finetuningConcept } from './finetuning';
+import { mcpConcept } from './mcp';
+import { inferenceConcept } from './inference';
 
 /**
- * Central registry of top-level concept tabs.
- * To add a new concept, create `src/concepts/<id>/` and append it here.
+ * Central registry of all interactive AI concept monographs.
+ * Every concept is lazy-loaded via React.lazy for instant startup.
  */
 export const CONCEPTS: ConceptDefinition[] = [
   ragConcept,
@@ -19,4 +21,6 @@ export const CONCEPTS: ConceptDefinition[] = [
   evalsConcept,
   streamingConcept,
   finetuningConcept,
+  mcpConcept,
+  inferenceConcept,
 ];
