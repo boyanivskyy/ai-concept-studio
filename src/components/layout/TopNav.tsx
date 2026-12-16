@@ -26,8 +26,9 @@ import { BrandLogo } from '../ui/BrandLogo';
 
 interface TopNavProps {
   concepts: ConceptDefinition[];
-  activeId: string;
+  activeId: string | null;
   onSelect: (id: string) => void;
+  onGoHome: () => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
 }
@@ -60,6 +61,7 @@ export function TopNav({
   concepts,
   activeId,
   onSelect,
+  onGoHome,
   theme,
   onToggleTheme,
 }: TopNavProps) {
@@ -69,14 +71,15 @@ export function TopNav({
   const [, setMasteryTick] = useState(0);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  const activeIndex = Math.max(
-    0,
-    concepts.findIndex((c) => c.id === activeId)
-  );
-  const activeConcept = concepts[activeIndex] ?? concepts[0];
+  const activeIndex = activeId
+    ? concepts.findIndex((c) => c.id === activeId)
+    : -1;
+  const activeConcept = activeIndex >= 0 ? concepts[activeIndex] : null;
   const prevConcept = activeIndex > 0 ? concepts[activeIndex - 1] : null;
   const nextConcept =
-    activeIndex < concepts.length - 1 ? concepts[activeIndex + 1] : null;
+    activeIndex >= 0 && activeIndex < concepts.length - 1
+      ? concepts[activeIndex + 1]
+      : null;
 
   useEffect(() => {
     const sync = () => setMasteryTick((t) => t + 1);
@@ -137,7 +140,15 @@ export function TopNav({
     <>
       <header className="top-nav">
         <div className="top-nav__left">
-          <BrandLogo />
+          <button
+            type="button"
+            className="brand-home-btn"
+            onClick={onGoHome}
+            title="AI Visuals Home & Atlas"
+            aria-label="Go to AI Visuals Home Atlas"
+          >
+            <BrandLogo />
+          </button>
 
           <span className="top-nav__divider" aria-hidden="true" />
 
@@ -152,13 +163,26 @@ export function TopNav({
             aria-label="Switch AI concept"
           >
             <LayoutGrid size={14} className="concept-switcher__icon" aria-hidden="true" />
-            <span className="concept-switcher__num mono">
-              {activeConcept.number}
-            </span>
-            <span className="concept-switcher__label">{activeConcept.label}</span>
-            <span className="concept-switcher__count mono">
-              /{String(concepts.length).padStart(2, '0')}
-            </span>
+            {activeConcept ? (
+              <>
+                <span className="concept-switcher__num mono">
+                  {activeConcept.number}
+                </span>
+                <span className="concept-switcher__label">
+                  {activeConcept.label}
+                </span>
+                <span className="concept-switcher__count mono">
+                  /{String(concepts.length).padStart(2, '0')}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="concept-switcher__num mono">ATLAS</span>
+                <span className="concept-switcher__label">
+                  All {concepts.length} Concepts
+                </span>
+              </>
+            )}
             <ChevronDown size={14} aria-hidden="true" />
           </button>
         </div>
@@ -317,7 +341,7 @@ export function TopNav({
                   ) : (
                     <div className="curriculum-grid">
                       {filteredConcepts.map((concept) => {
-                        const isActive = concept.id === activeConcept.id;
+                        const isActive = concept.id === activeConcept?.id;
                         const progress = getConceptProgress(concept.id);
                         const visited = progress?.visitedSections.length ?? 0;
                         const totalSections = concept.sections.length;
@@ -413,7 +437,7 @@ export function TopNav({
                         </div>
                         <div className="stack-layer__nodes">
                           {layerConcepts.map((c) => {
-                            const isActive = c.id === activeConcept.id;
+                            const isActive = c.id === activeConcept?.id;
                             const mastery = getConceptMastery(c.id);
                             const totalM =
                               (c.totalMissions ?? 0) + (c.totalChecks ?? 0);

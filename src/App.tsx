@@ -1,14 +1,12 @@
 import { Suspense, useEffect, useState } from 'react';
 import { TopNav } from './components/layout/TopNav';
 import { ConceptShell } from './components/layout/ConceptShell';
+import { VisualAtlasHome } from './components/home/VisualAtlasHome';
 import { CONCEPTS } from './concepts/registry';
-import {
-  getLastConceptId,
-  saveLastConceptId,
-} from './utils/readingProgress';
+import { saveLastConceptId } from './utils/readingProgress';
 import { applyTheme, getInitialTheme, type ThemeMode } from './utils/theme';
 
-function getInitialConceptId(): string {
+function getInitialActiveConceptId(): string | null {
   const params = new URLSearchParams(window.location.search);
   const queryConcept = params.get('concept');
   if (queryConcept && CONCEPTS.some((c) => c.id === queryConcept)) {
@@ -20,43 +18,48 @@ function getInitialConceptId(): string {
     return hash;
   }
 
-  const saved = getLastConceptId();
-  if (saved && CONCEPTS.some((c) => c.id === saved)) {
-    return saved;
-  }
-  return CONCEPTS[0].id;
+  // Default to the Visual Atlas Home (which offers 1-click Continue if prior progress exists)
+  return null;
 }
 
 export function App() {
-  const [activeId, setActiveId] = useState<string>(getInitialConceptId);
+  const [activeId, setActiveId] = useState<string | null>(
+    getInitialActiveConceptId
+  );
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
-  const activeIndex = Math.max(
-    0,
-    CONCEPTS.findIndex((c) => c.id === activeId)
-  );
-  const activeConcept = CONCEPTS[activeIndex] ?? CONCEPTS[0];
-  const prevConcept = activeIndex > 0 ? CONCEPTS[activeIndex - 1] : null;
+  const activeIndex = activeId
+    ? CONCEPTS.findIndex((c) => c.id === activeId)
+    : -1;
+  const activeConcept = activeIndex >= 0 ? CONCEPTS[activeIndex] : null;
+  const prevConcept =
+    activeIndex > 0 ? CONCEPTS[activeIndex - 1] : null;
   const nextConcept =
-    activeIndex < CONCEPTS.length - 1 ? CONCEPTS[activeIndex + 1] : null;
+    activeIndex >= 0 && activeIndex < CONCEPTS.length - 1
+      ? CONCEPTS[activeIndex + 1]
+      : null;
 
   useEffect(() => {
-    saveLastConceptId(activeConcept.id);
-    // Keep URL shareable (?concept=<id>) without breaking explicit #section hashes
     const url = new URL(window.location.href);
-    if (url.searchParams.get('concept') !== activeConcept.id) {
-      url.searchParams.set('concept', activeConcept.id);
+    if (activeConcept) {
+      saveLastConceptId(activeConcept.id);
+      if (url.searchParams.get('concept') !== activeConcept.id) {
+        url.searchParams.set('concept', activeConcept.id);
+        window.history.replaceState(null, '', url.toString());
+      }
+    } else if (url.searchParams.has('concept')) {
+      url.searchParams.delete('concept');
+      url.hash = '';
       window.history.replaceState(null, '', url.toString());
     }
-  }, [activeConcept.id]);
+  }, [activeConcept]);
 
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
 
   function handleSelectConcept(id: string) {
-    // Clear previous section hash when switching to a different concept
-    if (id !== activeConcept.id && window.location.hash) {
+    if (id !== activeId && window.location.hash) {
       const url = new URL(window.location.href);
       url.hash = '';
       url.searchParams.set('concept', id);
@@ -65,21 +68,32 @@ export function App() {
     setActiveId(id);
   }
 
-  const ActiveComponent = activeConcept.Component;
+  function handleGoHome() {
+    setActiveId(null);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }
+
+  const ActiveComponent = activeConcept?.Component;
 
   return (
     <div>
       <TopNav
         concepts={CONCEPTS}
-        activeId={activeConcept.id}
+        activeId={activeConcept?.id ?? null}
         onSelect={handleSelectConcept}
+        onGoHome={handleGoHome}
         theme={theme}
         onToggleTheme={() =>
           setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
         }
       />
 
-      {ActiveComponent ? (
+      {!activeConcept ? (
+        <VisualAtlasHome
+          concepts={CONCEPTS}
+          onSelectConcept={handleSelectConcept}
+        />
+      ) : ActiveComponent ? (
         <ConceptShell
           key={activeConcept.id}
           concept={activeConcept}
@@ -104,11 +118,6 @@ export function App() {
           </span>
           <h2>{activeConcept.label}</h2>
           <p>{activeConcept.tagline}</p>
-          <p style={{ fontSize: '0.9rem' }}>
-            This tab is already wired into the studio shell. To implement it,
-            follow the 3-step guide in <code>AGENTS.md</code> and drop a module
-            into <code>src/concepts/{activeConcept.id}/</code>.
-          </p>
         </main>
       )}
     </div>
