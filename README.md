@@ -6,17 +6,19 @@ An interactive, zero-backend visual monograph for learning modern AI & LLM engin
 
 Organized across the three layers of the modern AI stack:
 
-### Layer 1 · Model Core & Adaptation
-- **Attention & Transformers** — Pronoun attention, Query/Key/Value matching, scaled dot-product softmax, multi-head attention, causal masking, and a KV-cache VRAM cost estimator.
+### Layer 1 · Model Core, Adaptation & Hardware
 - **Tokenization, Logits & Decoding** — Interactive BPE tokenizer, temperature / top-p / top-k decoding sampler, constrained JSON generation, and token cost explorer.
+- **Attention & Transformers** — Pronoun attention, Query/Key/Value matching, scaled dot-product softmax, multi-head attention, causal masking, and a KV-cache VRAM cost estimator.
 - **Fine-Tuning, LoRA & Reasoning Models** — Prompting vs. RAG vs. fine-tuning strategy selector, LoRA rank & trainable parameter math, and test-time compute scaling.
+- **Inference & Edge** — FP16 → INT4 quantization and GPU VRAM math, speculative decoding, and local browser WebGPU / Transformers.js AI.
 
-### Layer 2 · Knowledge & Quality
+### Layer 2 · Grounding & Verification
 - **Retrieval-Augmented Generation (RAG)** — Open-book vs. closed-book comparison, full pipeline stepper, live chunking lab, 2D vector space, hybrid search (BM25 + dense + RRF), reranking, and the RAG Triad.
 - **Evals & Observability** — `pass@k` reliability math, LLM-as-a-judge rubric calibration, prompt diff evaluations, and trace waterfall inspection.
 
-### Layer 3 · Product & Autonomy
+### Layer 3 · Product, Tools & Autonomy
 - **AI Agents** — Workflow vs. agent spectrum, ReAct reasoning loop, structured tool calling, short/long-term memory, security guardrails, and multi-agent orchestration patterns.
+- **MCP (Model Context Protocol)** — Host-Client-Server JSON-RPC 2.0 architecture, Tools vs. Resources vs. Prompts, and production MCP security (tool poisoning, rug pulls & OAuth 2.1).
 - **Streaming & Generative UI** — TTFT vs. tokens/sec latency simulator, SSE partial JSON streaming parser, and typed generative UI rendering.
 
 ## Features
@@ -66,9 +68,11 @@ ai-concept-studio/
 │   │   ├── attention/     # Attention & Transformers monograph
 │   │   ├── tokenization/  # Tokenization, Logits & Decoding monograph
 │   │   ├── finetuning/    # Fine-Tuning, LoRA & Reasoning monograph
+│   │   ├── inference/     # Inference, Quantization & WebGPU monograph
 │   │   ├── rag/           # RAG monograph
 │   │   ├── evals/         # Evals & Observability monograph
 │   │   ├── agents/        # AI Agents monograph
+│   │   ├── mcp/           # Model Context Protocol (MCP) monograph
 │   │   └── streaming/     # Streaming & Generative UI monograph
 │   ├── data/              # Searchable AI engineering glossary
 │   ├── styles/            # Design tokens & global Swiss Studio styles
